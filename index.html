@@ -889,7 +889,7 @@
           const combinedItems = [
             ...dayLogs.map(l => {
               const job = getJobById(l.jobId) || { name: '알바', color: 'green', icon: 'cal' };
-              return { name: `${job.name} ${formatHours(l.hours)}h`, color: job.color, icon: job.icon, isFuture: isFutureDay };
+              return { name: job.name, color: job.color, icon: job.icon, isFuture: isFutureDay };
             }),
             ...daySchedules.map(s => ({
               name: s.title,
