@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="알바기록" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23000000'/%3E%3Crect x='24' y='32' width='132' height='116' rx='24' fill='%231C1C1E' stroke='%232C2C2E' stroke-width='4'/%3E%3Crect x='24' y='32' width='132' height='36' rx='24' fill='%2330D158' fill-opacity='0.22'/%3E%3Ccircle cx='58' cy='50' r='6' fill='%2330D158'/%3E%3Ccircle cx='122' cy='50' r='6' fill='%2330D158'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='52' fill='%23ffffff'%3E12%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23000000'/%3E%3Crect x='24' y='32' width='132' height='116' rx='24' fill='%231C1C1E' stroke='%232C2C2E' stroke-width='4'/%3E%3Crect x='24' y='32' width='132' height='36' rx='24' fill='%2330D158' fill-opacity='0.22'/%3E%3Ccircle cx='58' cy='50' r='6' fill='%2330D158'/%3E%3Ccircle cx='122' cy='50' r='6' fill='%2330D158'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='52' fill='%23ffffff'%3E12%3C/text%3E%3C/svg%3E" />
+  <title>알바 근무 기록 캘린더</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Inter", "Noto Sans KR", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .ios-divider {
+      border-color: #262629;
+    }
+    .day-cell {
+      min-height: 92px;
+      transition: background-color 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .day-cell {
+        min-height: 112px;
+      }
+    }
+    .day-cell:hover {
+      background-color: #111113;
+    }
+    .pill-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 9999px;
+      padding: 2px 6px 2px 3px;
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .pill-icon-circle {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pill-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* Custom scrollbar for dark mode */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c2c2e;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-black text-white antialiased selection:bg-emerald-500/30">
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="prevMonthBtn" type="button" aria-label="이전 달" class="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] flex items-center justify-center text-neutral-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h1 id="monthTitle" class="text-xl sm:text-2xl font-bold tracking-tight min-w-[120px] text-center">2026년 12월</h1>
+        <button id="nextMonthBtn" type="button" aria-label="다음 달" class="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] flex items-center justify-center text-neutral-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button id="todayBtn" type="button" class="px-3 py-1.5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-xs font-medium text-neutral-300 transition">오늘</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="manageJobsBtn" type="button" class="px-3.5 py-2 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-xs sm:text-sm font-medium text-neutral-200 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          알바 항목
+        </button>
+        <button id="quickAddBtn" type="button" class="px-3.5 py-2 rounded-full bg-[#30D158]/20 hover:bg-[#30D158]/30 text-[#30D158] text-xs sm:text-sm font-semibold flex items-center gap-1 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          근무 기록
+        </button>
+      </div>
+    </header>
+
+    <!-- Monthly Summary Cards -->
+    <section class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+      <div class="rounded-2xl bg-[#121214] border border-[#242428] px-3.5 py-3">
+        <div class="text-[11px] sm:text-xs text-neutral-400 mb-0.5">이번 달 총 근무</div>
+        <div id="totalHoursText" class="text-lg sm:text-2xl font-bold text-white tracking-tight">0시간</div>
+      </div>
+      <div class="rounded-2xl bg-[#121214] border border-[#242428] px-3.5 py-3">
+        <div class="text-[11px] sm:text-xs text-neutral-400 mb-0.5">근무 일수</div>
+        <div id="totalDaysText" class="text-lg sm:text-2xl font-bold text-white tracking-tight">0일</div>
+      </div>
+      <div class="rounded-2xl bg-[#121214] border border-[#242428] px-3.5 py-3">
+        <div class="text-[11px] sm:text-xs text-neutral-400 mb-0.5">예상 급여</div>
+        <div id="totalPayText" class="text-lg sm:text-2xl font-bold text-[#30D158] tracking-tight">0원</div>
+      </div>
+    </section>
+
+    <!-- Job Filter & Breakdown Bar -->
+    <section class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div id="jobFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+      <button id="exportCsvBtn" type="button" class="text-xs text-neutral-400 hover:text-neutral-200 flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-[#1C1C1E] transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+        CSV 내보내기
+      </button>
+    </section>
+
+    <!-- Calendar Grid (iOS Dark Mode Style) -->
+    <section class="bg-black border-t border-b ios-divider">
+      <!-- Weekday Header -->
+      <div class="grid grid-cols-7 border-b ios-divider py-2 text-center text-xs sm:text-sm font-medium">
+        <div class="text-[#8E8E93]">일</div>
+        <div class="text-[#C7C7CC]">월</div>
+        <div class="text-[#C7C7CC]">화</div>
+        <div class="text-[#C7C7CC]">수</div>
+        <div class="text-[#C7C7CC]">목</div>
+        <div class="text-[#C7C7CC]">금</div>
+        <div class="text-[#8E8E93]">토</div>
+      </div>
+
+      <!-- Days Grid -->
+      <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-[#1C1C1E]"></div>
+    </section>
+
+    <!-- Monthly Breakdown & Shift List -->
+    <section class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Per-job Summary -->
+      <div class="rounded-2xl bg-[#121214] border border-[#242428] p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-neutral-200">알바별 근무 요약</h2>
+          <span id="summaryMonthBadge" class="text-xs text-neutral-500">12월</span>
+        </div>
+        <div id="jobBreakdownList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Chronological Log List -->
+      <div class="rounded-2xl bg-[#121214] border border-[#242428] p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-neutral-200">이번 달 상세 내역</h2>
+          <span id="shiftCountBadge" class="text-xs text-neutral-500">0건</span>
+        </div>
+        <div id="shiftHistoryList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Day Detail / Add Shift Modal -->
+  <div id="dayModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-[#1C1C1E] border border-[#2C2C2E] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="modalDateTitle" class="text-lg font-bold text-white">2026년 12월 12일</h3>
+          <p id="modalDateSub" class="text-xs text-neutral-400">이날의 알바 근무를 기록하세요</p>
+        </div>
+        <button id="closeDayModalBtn" type="button" aria-label="닫기" class="w-8 h-8 rounded-full bg-[#2C2C2E] hover:bg-[#3A3A3C] flex items-center justify-center text-neutral-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Existing logs on selected date -->
+      <div id="modalExistingLogs" class="space-y-2 mb-4"></div>
+
+      <!-- Add / Edit Shift Form -->
+      <form id="shiftForm" class="space-y-4 border-t border-[#2C2C2E] pt-4">
+        <input type="hidden" id="editingLogId" value="" />
+        <input type="hidden" id="selectedDateInput" value="" />
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-medium text-neutral-300">무슨 알바인가요?</label>
+            <button id="openJobsFromShiftBtn" type="button" class="text-xs text-[#30D158] hover:underline">+ 새 알바 추가</button>
+          </div>
+          <div id="shiftJobChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="hoursInput" class="text-xs font-medium text-neutral-300">몇 시간 일했나요?</label>
+            <button id="toggleTimeCalcBtn" type="button" class="text-xs text-neutral-400 hover:text-white transition">출퇴근 시간으로 계산</button>
+          </div>
+
+          <!-- Quick hour buttons -->
+          <div class="grid grid-cols-6 gap-1.5 mb-2.5">
+            <button type="button" data-hours="2" class="quick-hour-btn py-1.5 rounded-xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-xs font-semibold text-neutral-200 transition">2h</button>
+            <button type="button" data-hours="3" class="quick-hour-btn py-1.5 rounded-xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-xs font-semibold text-neutral-200 transition">3h</button>
+            <button type="button" data-hours="4" class="quick-hour-btn py-1.5 rounded-xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-xs font-semibold text-neutral-200 transition">4h</button>
+            <button type="button" data-hours="5" class="quick-hour-btn py-1.5 rounded-xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-xs font-semibold text-neutral-200 transition">5h</button>
+            <button type="button" data-hours="6" class="quick-hour-btn py-1.5 rounded-xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-xs font-semibold text-neutral-200 transition">6h</button>
+            <button type="button" data-hours="8" class="quick-hour-btn py-1.5 rounded-xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-xs font-semibold text-neutral-200 transition">8h</button>
+          </div>
+
+          <!-- Optional Time Range Calculator -->
+          <div id="timeRangeBox" class="hidden grid grid-cols-2 gap-2 mb-2.5 p-2.5 rounded-xl bg-[#141416] border border-[#2C2C2E]">
+            <div>
+              <label for="startTimeInput" class="block text-[11px] text-neutral-400 mb-1">시작 시간</label>
+              <input id="startTimeInput" type="time" value="09:00" class="w-full bg-[#2C2C2E] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#30D158]" />
+            </div>
+            <div>
+              <label for="endTimeInput" class="block text-[11px] text-neutral-400 mb-1">종료 시간</label>
+              <input id="endTimeInput" type="time" value="14:00" class="w-full bg-[#2C2C2E] rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#30D158]" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="minusHourBtn" type="button" class="w-10 h-10 rounded-xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-lg font-bold text-neutral-200">-</button>
+            <div class="relative flex-1">
+              <input id="hoursInput" type="number" step="0.5" min="0.5" max="24" value="4" required class="w-full bg-[#2C2C2E] rounded-xl px-4 py-2.5 text-center text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#30D158]" />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-neutral-400">시간</span>
+            </div>
+            <button id="plusHourBtn" type="button" class="w-10 h-10 rounded-xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-lg font-bold text-neutral-200">+</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="memoInput" class="block text-xs font-medium text-neutral-300 mb-1.5">메모 (선택)</label>
+          <input id="memoInput" type="text" maxlength="30" placeholder="예: 오픈, 마감, 대타 근무" class="w-full bg-[#2C2C2E] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#30D158]" />
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="cancelEditShiftBtn" type="button" class="hidden px-4 py-3 rounded-2xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-sm font-medium text-neutral-300">취소</button>
+          <button id="saveShiftBtn" type="submit" class="flex-1 py-3 rounded-2xl bg-[#30D158] hover:bg-[#28bd4c] text-black font-bold text-sm transition">기록 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Jobs Modal -->
+  <div id="jobsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-[#1C1C1E] border border-[#2C2C2E] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">알바 항목 관리</h3>
+          <p class="text-xs text-neutral-400">알바 이름, 배지 색상, 시급을 설정하세요</p>
+        </div>
+        <button id="closeJobsModalBtn" type="button" aria-label="닫기" class="w-8 h-8 rounded-full bg-[#2C2C2E] hover:bg-[#3A3A3C] flex items-center justify-center text-neutral-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Existing Jobs List -->
+      <div id="jobsListContainer" class="space-y-2 mb-4"></div>
+
+      <!-- Add / Edit Job Form -->
+      <form id="jobForm" class="space-y-3.5 border-t border-[#2C2C2E] pt-4">
+        <input type="hidden" id="editingJobId" value="" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="jobNameInput" class="block text-xs font-medium text-neutral-300 mb-1">알바 이름</label>
+            <input id="jobNameInput" type="text" maxlength="12" required placeholder="예: 카페, 편의점" class="w-full bg-[#2C2C2E] rounded-xl px-3 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#30D158]" />
+          </div>
+          <div>
+            <label for="jobWageInput" class="block text-xs font-medium text-neutral-300 mb-1">시급 (원, 선택)</label>
+            <input id="jobWageInput" type="number" min="0" step="10" value="10030" class="w-full bg-[#2C2C2E] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#30D158]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-neutral-300 mb-1.5">배지 색상</label>
+          <div id="colorPickerRow" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-neutral-300 mb-1.5">아이콘</label>
+          <div id="iconPickerRow" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="cancelEditJobBtn" type="button" class="hidden px-4 py-2.5 rounded-2xl bg-[#2C2C2E] text-sm font-medium text-neutral-300">취소</button>
+          <button id="saveJobBtn" type="submit" class="flex-1 py-2.5 rounded-2xl bg-white hover:bg-neutral-200 text-black font-bold text-sm transition">항목 추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-full bg-[#2C2C2E] border border-[#3A3A3C] text-xs sm:text-sm font-medium text-white shadow-lg"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'alba_calendar_tracker_v1';
+
+      const PALETTES = {
+        green:  { label: '초록', fg: '#30D158', bg: 'rgba(48, 209, 88, 0.18)', iconBg: '#30D158', iconFg: '#000000' },
+        orange: { label: '주황', fg: '#FF9F0A', bg: 'rgba(255, 159, 10, 0.20)', iconBg: '#FF9F0A', iconFg: '#000000' },
+        blue:   { label: '파랑', fg: '#0A84FF', bg: 'rgba(10, 132, 255, 0.20)', iconBg: '#0A84FF', iconFg: '#ffffff' },
+        purple: { label: '보라', fg: '#BF5AF2', bg: 'rgba(191, 90, 242, 0.20)', iconBg: '#BF5AF2', iconFg: '#ffffff' },
+        pink:   { label: '분홍', fg: '#FF375F', bg: 'rgba(255, 55, 95, 0.20)',  iconBg: '#FF375F', iconFg: '#ffffff' },
+        teal:   { label: '청록', fg: '#64D2FF', bg: 'rgba(100, 210, 255, 0.18)', iconBg: '#64D2FF', iconFg: '#000000' }
+      };
+
+      const ICONS = {
+        coffee: '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h1a4 4 0 010 8h-1v1a5 5 0 01-5 5H7a5 5 0 01-5-5V8h16zm0 6h1a2 2 0 000-4h-1v4zM6 2h2v3H6V2zm5 0h2v3h-2V2z"/></svg>',
+        store:  '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16l1 5a3 3 0 01-3 3 3 3 0 01-3-3 3 3 0 01-3 3 3 3 0 01-3-3 3 3 0 01-3 3 3 3 0 01-3-3l1-5zm1 10h14v6H5v-6z"/></svg>',
+        star:   '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>',
+        book:   '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4.5A2.5 2.5 0 016.5 2H20v18H6.5A2.5 2.5 0 004 22.5v-18z"/></svg>',
+        brief:  '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a2 2 0 012 2v1h3a2 2 0 012 2v11a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h3V5a2 2 0 012-2zm0 3h6V5H9v1z"/></svg>',
+        cal:    '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2v2H5a2 2 0 00-2 2v13a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm12 7H5v10h14V9z"/></svg>'
+      };
+
+      const DEFAULT_JOBS = [
+        { id: 'job_cafe', name: '카페 알바', color: 'green', icon: 'coffee', wage: 10320 },
+        { id: 'job_conv', name: '편의점', color: 'orange', icon: 'store', wage: 10320 },
+        { id: 'job_tutor', name: '과외', color: 'blue', icon: 'book', wage: 25000 }
+      ];
+
+      const today = new Date();
+      let state = {
+        viewYear: today.getFullYear(),
+        viewMonth: today.getMonth(), // 0-indexed
+        filterJobId: 'all',
+        selectedDate: formatDate(today),
+        selectedJobIdForForm: 'job_cafe',
+        selectedColorForJobForm: 'purple',
+        selectedIconForJobForm: 'star',
+        jobs: [],
+        logs: []
+      };
+
+      // Load from localStorage safely
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.jobs) && parsed.jobs.length > 0) {
+              state.jobs = parsed.jobs;
+            } else {
+              state.jobs = [...DEFAULT_JOBS];
+            }
+            if (Array.isArray(parsed.logs)) {
+              state.logs = parsed.logs;
+            }
+          } else {
+            state.jobs = [...DEFAULT_JOBS];
+          }
+        } catch (e) {
+          state.jobs = [...DEFAULT_JOBS];
+          state.logs = [];
+        }
+        if (state.jobs.length > 0) {
+          state.selectedJobIdForForm = state.jobs[0].id;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            jobs: state.jobs,
+            logs: state.logs
+          }));
+        } catch (e) {
+          // ignore storage errors in restricted contexts
+        }
+      }
+
+      function formatDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatHours(h) {
+        const num = Number(h) || 0;
+        return Number.isInteger(num) ? `${num}` : `${num.toFixed(1)}`;
+      }
+
+      function formatWon(n) {
+        return `${Math.round(n).toLocaleString('ko-KR')}원`;
+      }
+
+      function getJobById(id) {
+        return state.jobs.find(j => j.id === id) || null;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2200);
+      }
+
+      // Render everything
+      function render() {
+        renderHeaderAndSummary();
+        renderFilterBar();
+        renderCalendar();
+        renderBreakdownAndHistory();
+      }
+
+      function getMonthLogs() {
+        const prefix = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-`;
+        return state.logs.filter(l => {
+          if (!l.date.startsWith(prefix)) return false;
+          if (state.filterJobId !== 'all' && l.jobId !== state.filterJobId) return false;
+          return true;
+        });
+      }
+
+      function renderHeaderAndSummary() {
+        document.getElementById('monthTitle').textContent = `${state.viewYear}년 ${state.viewMonth + 1}월`;
+        document.getElementById('summaryMonthBadge').textContent = `${state.viewMonth + 1}월`;
+
+        const monthLogs = getMonthLogs();
+        const totalHours = monthLogs.reduce((acc, l) => acc + (Number(l.hours) || 0), 0);
+        const uniqueDays = new Set(monthLogs.map(l => l.date)).size;
+        const totalPay = monthLogs.reduce((acc, l) => {
+          const job = getJobById(l.jobId);
+          const wage = job ? (Number(job.wage) || 0) : 0;
+          return acc + (Number(l.hours) || 0) * wage;
+        }, 0);
+
+        document.getElementById('totalHoursText').textContent = `${formatHours(totalHours)}시간`;
+        document.getElementById('totalDaysText').textContent = `${uniqueDays}일`;
+        document.getElementById('totalPayText').textContent = formatWon(totalPay);
+      }
+
+      function renderFilterBar() {
+        const bar = document.getElementById('jobFilterBar');
+        bar.innerHTML = '';
+
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        const isAll = state.filterJobId === 'all';
+        allBtn.className = `px-3 py-1 rounded-full text-xs font-semibold transition ${
+          isAll ? 'bg-white text-black' : 'bg-[#1C1C1E] text-neutral-400 hover:text-white'
+        }`;
+        allBtn.textContent = '전체';
+        allBtn.addEventListener('click', () => {
+          state.filterJobId = 'all';
+          render();
+        });
+        bar.appendChild(allBtn);
+
+        state.jobs.forEach(job => {
+          const pal = PALETTES[job.color] || PALETTES.green;
+          const active = state.filterJobId === job.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-badge transition cursor-pointer border';
+          btn.style.backgroundColor = active ? pal.bg : '#141416';
+          btn.style.color = active ? pal.fg : '#A1A1AA';
+          btn.style.borderColor = active ? pal.fg : '#262629';
+          btn.style.padding = '4px 10px 4px 5px';
+          btn.innerHTML = `
+            <span class="pill-icon-circle" style="background:${pal.iconBg};color:${pal.iconFg};width:16px;height:16px;">${ICONS[job.icon] || ICONS.star}</span>
+            <span>${escapeHtml(job.name)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.filterJobId = active ? 'all' : job.id;
+            render();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderCalendar() {
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        const firstDay = new Date(state.viewYear, state.viewMonth, 1);
+        const startWeekday = firstDay.getDay(); // 0=Sun
+        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(state.viewYear, state.viewMonth, 0).getDate();
+
+        const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+        const todayStr = formatDate(today);
+
+        for (let i = 0; i < totalCells; i++) {
+          let cellYear = state.viewYear;
+          let cellMonth = state.viewMonth;
+          let dayNum;
+          let isCurrentMonth = true;
+
+          if (i < startWeekday) {
+            dayNum = prevMonthDays - startWeekday + 1 + i;
+            cellMonth = state.viewMonth - 1;
+            if (cellMonth < 0) { cellMonth = 11; cellYear--; }
+            isCurrentMonth = false;
+          } else if (i >= startWeekday + daysInMonth) {
+            dayNum = i - (startWeekday + daysInMonth) + 1;
+            cellMonth = state.viewMonth + 1;
+            if (cellMonth > 11) { cellMonth = 0; cellYear++; }
+            isCurrentMonth = false;
+          } else {
+            dayNum = i - startWeekday + 1;
+          }
+
+          const dateStr = `${cellYear}-${String(cellMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+          const colIdx = i % 7;
+          const isWeekend = colIdx === 0 || colIdx === 6;
+          const isToday = dateStr === todayStr;
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'day-cell flex flex-col items-center p-1 sm:p-1.5 text-left align-top focus:outline-none';
+
+          // Date number
+          const numEl = document.createElement('div');
+          let numColor = 'text-white';
+          if (!isCurrentMonth) {
+            numColor = 'text-[#3A3A3C]';
+          } else if (isWeekend) {
+            numColor = 'text-[#8E8E93]';
+          }
+
+          numEl.className = `w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full text-base sm:text-xl font-semibold mb-1 ${
+            isToday ? 'bg-[#FF3B30] text-white' : numColor
+          }`;
+          numEl.textContent = dayNum;
+          cell.appendChild(numEl);
+
+          // Pill badges for logs on this day
+          const dayLogs = state.logs.filter(l => {
+            if (l.date !== dateStr) return false;
+            if (state.filterJobId !== 'all' && l.jobId !== state.filterJobId) return false;
+            return true;
+          });
+
+          const pillsWrap = document.createElement('div');
+          pillsWrap.className = 'w-full flex flex-col gap-1 items-center';
+
+          dayLogs.slice(0, 3).forEach(log => {
+            const job = getJobById(log.jobId) || { name: '알바', color: 'green', icon: 'cal' };
+            const pal = PALETTES[job.color] || PALETTES.green;
+            const pill = document.createElement('div');
+            pill.className = 'pill-badge w-full justify-start';
+            pill.style.backgroundColor = pal.bg;
+            pill.style.color = pal.fg;
+            pill.innerHTML = `
+              <span class="pill-icon-circle" style="background:${pal.iconBg};color:${pal.iconFg};">${ICONS[job.icon] || ICONS.cal}</span>
+              <span class="pill-text">${escapeHtml(job.name)} ${formatHours(log.hours)}h</span>
+            `;
+            pillsWrap.appendChild(pill);
+          });
+
+          if (dayLogs.length > 3) {
+            const more = document.createElement('div');
+            more.className = 'text-[10px] text-neutral-400 font-medium';
+            more.textContent = `+${dayLogs.length - 3}건 더`;
+            pillsWrap.appendChild(more);
+          }
+
+          cell.appendChild(pillsWrap);
+          cell.addEventListener('click', () => openDayModal(dateStr));
+          grid.appendChild(cell);
+        }
+      }
+
+      function renderBreakdownAndHistory() {
+        const monthLogs = getMonthLogs();
+        const breakdownEl = document.getElementById('jobBreakdownList');
+        const historyEl = document.getElementById('shiftHistoryList');
+        document.getElementById('shiftCountBadge').textContent = `${monthLogs.length}건`;
+
+        // Breakdown by job
+        const map = {};
+        monthLogs.forEach(l => {
+          if (!map[l.jobId]) map[l.jobId] = { hours: 0, count: 0 };
+          map[l.jobId].hours += Number(l.hours) || 0;
+          map[l.jobId].count += 1;
+        });
+
+        const entries = Object.entries(map);
+        if (entries.length === 0) {
+          breakdownEl.innerHTML = '<div class="text-xs text-neutral-500 py-4 text-center">이번 달 기록된 알바가 없어요. 날짜를 눌러 기록해 보세요!</div>';
+        } else {
+          breakdownEl.innerHTML = '';
+          const totalH = entries.reduce((acc, [, v]) => acc + v.hours, 0) || 1;
+          entries.sort((a, b) => b[1].hours - a[1].hours).forEach(([jobId, stat]) => {
+            const job = getJobById(jobId) || { name: '삭제된 알바', color: 'green', icon: 'cal', wage: 0 };
+            const pal = PALETTES[job.color] || PALETTES.green;
+            const pay = stat.hours * (Number(job.wage) || 0);
+            const pct = Math.round((stat.hours / totalH) * 100);
+
+            const row = document.createElement('div');
+            row.className = 'space-y-1.5';
+            row.innerHTML = `
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="pill-icon-circle" style="background:${pal.iconBg};color:${pal.iconFg};width:18px;height:18px;">${ICONS[job.icon] || ICONS.cal}</span>
+                  <span class="font-semibold text-neutral-200">${escapeHtml(job.name)}</span>
+                  <span class="text-neutral-500">${stat.count}회</span>
+                </div>
+                <div class="text-right">
+                  <span class="font-bold text-white">${formatHours(stat.hours)}시간</span>
+                  ${pay > 0 ? `<span class="text-neutral-400 ml-1.5">(${formatWon(pay)})</span>` : ''}
+                </div>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#242428] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%;background:${pal.fg};"></div>
+              </div>
+            `;
+            breakdownEl.appendChild(row);
+          });
+        }
+
+        // Chronological history
+        if (monthLogs.length === 0) {
+          historyEl.innerHTML = '<div class="text-xs text-neutral-500 py-4 text-center">상세 내역이 아직 없습니다.</div>';
+        } else {
+          historyEl.innerHTML = '';
+          const sorted = [...monthLogs].sort((a, b) => b.date.localeCompare(a.date));
+          sorted.forEach(log => {
+            const job = getJobById(log.jobId) || { name: '삭제된 알바', color: 'green', icon: 'cal', wage: 0 };
+            const pal = PALETTES[job.color] || PALETTES.green;
+            const [, m, d] = log.date.split('-');
+            const item = document.createElement('div');
+            item.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#1A1A1D] hover:bg-[#222226] transition cursor-pointer';
+            item.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xs font-semibold text-neutral-400 shrink-0">${Number(m)}/${Number(d)}</span>
+                <span class="pill-badge shrink-0" style="background:${pal.bg};color:${pal.fg};">
+                  <span class="pill-icon-circle" style="background:${pal.iconBg};color:${pal.iconFg};">${ICONS[job.icon] || ICONS.cal}</span>
+                  <span>${escapeHtml(job.name)}</span>
+                </span>
+                ${log.memo ? `<span class="text-xs text-neutral-400 truncate">${escapeHtml(log.memo)}</span>` : ''}
+              </div>
+              <span class="text-xs font-bold text-white shrink-0">${formatHours(log.hours)}시간</span>
+            `;
+            item.addEventListener('click', () => openDayModal(log.date));
+            historyEl.appendChild(item);
+          });
+        }
+      }
+
+      // Day Modal logic
+      function openDayModal(dateStr) {
+        state.selectedDate = dateStr;
+        document.getElementById('selectedDateInput').value = dateStr;
+        resetShiftForm();
+
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const weekdayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const wd = weekdayNames[new Date(y, m - 1, d).getDay()];
+        document.getElementById('modalDateTitle').textContent = `${y}년 ${m}월 ${d}일 (${wd})`;
+
+        renderModalExistingLogs();
+        renderShiftJobChips();
+
+        const modal = document.getElementById('dayModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDayModal() {
+        const modal = document.getElementById('dayModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderModalExistingLogs() {
+        const wrap = document.getElementById('modalExistingLogs');
+        const logs = state.logs.filter(l => l.date === state.selectedDate);
+        if (logs.length === 0) {
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.innerHTML = '<div class="text-xs font-medium text-neutral-400 mb-1.5">등록된 근무</div>';
+        logs.forEach(log => {
+          const job = getJobById(log.jobId) || { name: '알바', color: 'green', icon: 'cal', wage: 0 };
+          const pal = PALETTES[job.color] || PALETTES.green;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#262629]';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="pill-badge" style="background:${pal.bg};color:${pal.fg};padding:3px 9px 3px 4px;">
+                <span class="pill-icon-circle" style="background:${pal.iconBg};color:${pal.iconFg};">${ICONS[job.icon] || ICONS.cal}</span>
+                <span>${escapeHtml(job.name)} ${formatHours(log.hours)}시간</span>
+              </span>
+              ${log.memo ? `<span class="text-xs text-neutral-400 truncate">${escapeHtml(log.memo)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="edit-log-btn px-2 py-1 rounded-lg bg-[#3A3A3C] hover:bg-[#48484A] text-[11px] text-neutral-200">수정</button>
+              <button type="button" class="del-log-btn px-2 py-1 rounded-lg bg-[#FF3B30]/20 hover:bg-[#FF3B30]/35 text-[11px] text-[#FF453A]">삭제</button>
+            </div>
+          `;
+          row.querySelector('.edit-log-btn').addEventListener('click', () => startEditLog(log));
+          row.querySelector('.del-log-btn').addEventListener('click', () => deleteLog(log.id));
+          wrap.appendChild(row);
+        });
+      }
+
+      function renderShiftJobChips() {
+        const container = document.getElementById('shiftJobChips');
+        container.innerHTML = '';
+        if (state.jobs.length === 0) {
+          container.innerHTML = '<span class="text-xs text-neutral-500">먼저 알바 항목을 추가해 주세요.</span>';
+          return;
+        }
+        if (!getJobById(state.selectedJobIdForForm)) {
+          state.selectedJobIdForForm = state.jobs[0].id;
+        }
+        state.jobs.forEach(job => {
+          const pal = PALETTES[job.color] || PALETTES.green;
+          const selected = state.selectedJobIdForForm === job.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-badge border transition cursor-pointer';
+          btn.style.padding = '5px 11px 5px 6px';
+          btn.style.fontSize = '12px';
+          btn.style.backgroundColor = selected ? pal.bg : '#2C2C2E';
+          btn.style.color = selected ? pal.fg : '#D1D1D6';
+          btn.style.borderColor = selected ? pal.fg : 'transparent';
+          btn.innerHTML = `
+            <span class="pill-icon-circle" style="background:${pal.iconBg};color:${pal.iconFg};width:17px;height:17px;">${ICONS[job.icon] || ICONS.cal}</span>
+            <span>${escapeHtml(job.name)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.selectedJobIdForForm = job.id;
+            renderShiftJobChips();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function resetShiftForm() {
+        document.getElementById('editingLogId').value = '';
+        document.getElementById('hoursInput').value = '4';
+        document.getElementById('memoInput').value = '';
+        document.getElementById('saveShiftBtn').textContent = '기록 저장';
+        document.getElementById('cancelEditShiftBtn').classList.add('hidden');
+      }
+
+      function startEditLog(log) {
+        document.getElementById('editingLogId').value = log.id;
+        state.selectedJobIdForForm = log.jobId;
+        document.getElementById('hoursInput').value = log.hours;
+        document.getElementById('memoInput').value = log.memo || '';
+        document.getElementById('saveShiftBtn').textContent = '수정 완료';
+        document.getElementById('cancelEditShiftBtn').classList.remove('hidden');
+        renderShiftJobChips();
+      }
+
+      function deleteLog(logId) {
+        state.logs = state.logs.filter(l => l.id !== logId);
+        saveState();
+        renderModalExistingLogs();
+        render();
+        showToast('근무 기록을 삭제했습니다.');
+      }
+
+      // Jobs Modal logic
+      function openJobsModal() {
+        resetJobForm();
+        renderJobsList();
+        renderColorPicker();
+        renderIconPicker();
+        const modal = document.getElementById('jobsModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeJobsModal() {
+        const modal = document.getElementById('jobsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        renderShiftJobChips();
+      }
+
+      function renderJobsList() {
+        const container = document.getElementById('jobsListContainer');
+        container.innerHTML = '';
+        if (state.jobs.length === 0) {
+          container.innerHTML = '<div class="text-xs text-neutral-500 text-center py-3">등록된 알바 항목이 없습니다.</div>';
+          return;
+        }
+        state.jobs.forEach(job => {
+          const pal = PALETTES[job.color] || PALETTES.green;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#262629]';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="pill-badge" style="background:${pal.bg};color:${pal.fg};padding:4px 10px 4px 5px;">
+                <span class="pill-icon-circle" style="background:${pal.iconBg};color:${pal.iconFg};">${ICONS[job.icon] || ICONS.cal}</span>
+                <span>${escapeHtml(job.name)}</span>
+              </span>
+              <span class="text-xs text-neutral-400">시급 ${formatWon(job.wage || 0)}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="edit-job-btn px-2 py-1 rounded-lg bg-[#3A3A3C] hover:bg-[#48484A] text-[11px] text-neutral-200">수정</button>
+              <button type="button" class="del-job-btn px-2 py-1 rounded-lg bg-[#FF3B30]/20 hover:bg-[#FF3B30]/35 text-[11px] text-[#FF453A]">삭제</button>
+            </div>
+          `;
+          row.querySelector('.edit-job-btn').addEventListener('click', () => startEditJob(job));
+          row.querySelector('.del-job-btn').addEventListener('click', () => deleteJob(job.id));
+          container.appendChild(row);
+        });
+      }
+
+      function renderColorPicker() {
+        const row = document.getElementById('colorPickerRow');
+        row.innerHTML = '';
+        Object.entries(PALETTES).forEach(([key, pal]) => {
+          const active = state.selectedColorForJobForm === key;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-full text-xs font-semibold border transition ${
+            active ? 'ring-2 ring-white' : 'border-transparent opacity-75 hover:opacity-100'
+          }`;
+          btn.style.backgroundColor = pal.bg;
+          btn.style.color = pal.fg;
+          btn.textContent = pal.label;
+          btn.addEventListener('click', () => {
+            state.selectedColorForJobForm = key;
+            renderColorPicker();
+          });
+          row.appendChild(btn);
+        });
+      }
+
+      function renderIconPicker() {
+        const row = document.getElementById('iconPickerRow');
+        row.innerHTML = '';
+        Object.entries(ICONS).forEach(([key, svg]) => {
+          const active = state.selectedIconForJobForm === key;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-8 h-8 rounded-full flex items-center justify-center transition ${
+            active ? 'bg-white text-black ring-2 ring-[#30D158]' : 'bg-[#2C2C2E] text-neutral-300 hover:bg-[#3A3A3C]'
+          }`;
+          btn.innerHTML = svg;
+          btn.addEventListener('click', () => {
+            state.selectedIconForJobForm = key;
+            renderIconPicker();
+          });
+          row.appendChild(btn);
+        });
+      }
+
+      function resetJobForm() {
+        document.getElementById('editingJobId').value = '';
+        document.getElementById('jobNameInput').value = '';
+        document.getElementById('jobWageInput').value = '10320';
+        document.getElementById('saveJobBtn').textContent = '항목 추가';
+        document.getElementById('cancelEditJobBtn').classList.add('hidden');
+      }
+
+      function startEditJob(job) {
+        document.getElementById('editingJobId').value = job.id;
+        document.getElementById('jobNameInput').value = job.name;
+        document.getElementById('jobWageInput').value = job.wage || 0;
+        state.selectedColorForJobForm = job.color || 'green';
+        state.selectedIconForJobForm = job.icon || 'star';
+        document.getElementById('saveJobBtn').textContent = '항목 수정';
+        document.getElementById('cancelEditJobBtn').classList.remove('hidden');
+        renderColorPicker();
+        renderIconPicker();
+      }
+
+      function deleteJob(jobId) {
+        if (state.jobs.length <= 1) {
+          showToast('최소 1개의 알바 항목은 유지해야 합니다.');
+          return;
+        }
+        state.jobs = state.jobs.filter(j => j.id !== jobId);
+        if (state.filterJobId === jobId) state.filterJobId = 'all';
+        if (state.selectedJobIdForForm === jobId) state.selectedJobIdForForm = state.jobs[0].id;
+        saveState();
+        renderJobsList();
+        render();
+        showToast('알바 항목을 삭제했습니다.');
+      }
+
+      function calculateTimeDiff() {
+        const start = document.getElementById('startTimeInput').value;
+        const end = document.getElementById('endTimeInput').value;
+        if (!start || !end) return;
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        let diffMins = (eh * 60 + em) - (sh * 60 + sm);
+        if (diffMins <= 0) diffMins += 24 * 60; // overnight shift
+        const hrs = Math.round((diffMins / 60) * 2) / 2;
+        document.getElementById('hoursInput').value = Math.max(0.5, hrs);
+      }
+
+      function exportCsv() {
+        const monthLogs = getMonthLogs().sort((a, b) => a.date.localeCompare(b.date));
+        if (monthLogs.length === 0) {
+          showToast('내보낼 근무 기록이 없습니다.');
+          return;
+        }
+        const rows = [['날짜', '알바 항목', '근무 시간', '시급', '예상 급여', '메모']];
+        monthLogs.forEach(l => {
+          const job = getJobById(l.jobId) || { name: '알바', wage: 0 };
+          const wage = Number(job.wage) || 0;
+          const pay = Math.round((Number(l.hours) || 0) * wage);
+          rows.push([
+            l.date,
+            `"${(job.name || '').replace(/"/g, '""')}"`,
+            l.hours,
+            wage,
+            pay,
+            `"${(l.memo || '').replace(/"/g, '""')}"`
+          ]);
+        });
+        const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `알바기록_${state.viewYear}_${String(state.viewMonth + 1).padStart(2, '0')}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV 파일을 다운로드했습니다.');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Event Listeners
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        state.viewMonth--;
+        if (state.viewMonth < 0) {
+          state.viewMonth = 11;
+          state.viewYear--;
+        }
+        render();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        state.viewMonth++;
+        if (state.viewMonth > 11) {
+          state.viewMonth = 0;
+          state.viewYear++;
+        }
+        render();
+      });
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        state.viewYear = today.getFullYear();
+        state.viewMonth = today.getMonth();
+        render();
+      });
+
+      document.getElementById('quickAddBtn').addEventListener('click', () => {
+        openDayModal(formatDate(today));
+      });
+
+      document.getElementById('manageJobsBtn').addEventListener('click', openJobsModal);
+      document.getElementById('closeDayModalBtn').addEventListener('click', closeDayModal);
+      document.getElementById('closeJobsModalBtn').addEventListener('click', closeJobsModal);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+      document.getElementById('openJobsFromShiftBtn').addEventListener('click', () => {
+        openJobsModal();
+      });
+
+      document.getElementById('dayModal').addEventListener('click', (e) => {
+        if (e.target.id === 'dayModal') closeDayModal();
+      });
+      document.getElementById('jobsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'jobsModal') closeJobsModal();
+      });
+
+      document.querySelectorAll('.quick-hour-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('hoursInput').value = btn.dataset.hours;
+        });
+      });
+
+      document.getElementById('minusHourBtn').addEventListener('click', () => {
+        const inp = document.getElementById('hoursInput');
+        const val = Math.max(0.5, (parseFloat(inp.value) || 0) - 0.5);
+        inp.value = val;
+      });
+
+      document.getElementById('plusHourBtn').addEventListener('click', () => {
+        const inp = document.getElementById('hoursInput');
+        const val = Math.min(24, (parseFloat(inp.value) || 0) + 0.5);
+        inp.value = val;
+      });
+
+      document.getElementById('toggleTimeCalcBtn').addEventListener('click', () => {
+        const box = document.getElementById('timeRangeBox');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          calculateTimeDiff();
+        }
+      });
+
+      document.getElementById('startTimeInput').addEventListener('change', calculateTimeDiff);
+      document.getElementById('endTimeInput').addEventListener('change', calculateTimeDiff);
+
+      document.getElementById('cancelEditShiftBtn').addEventListener('click', resetShiftForm);
+      document.getElementById('cancelEditJobBtn').addEventListener('click', resetJobForm);
+
+      document.getElementById('shiftForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.jobs.length === 0) {
+          showToast('알바 항목을 먼저 추가해 주세요.');
+          return;
+        }
+        const editingId = document.getElementById('editingLogId').value;
+        const dateStr = document.getElementById('selectedDateInput').value;
+        const hours = parseFloat(document.getElementById('hoursInput').value);
+        const memo = document.getElementById('memoInput').value.trim();
+
+        if (!hours || hours <= 0) {
+          showToast('근무 시간을 0.5시간 이상 입력해 주세요.');
+          return;
+        }
+
+        if (editingId) {
+          const idx = state.logs.findIndex(l => l.id === editingId);
+          if (idx !== -1) {
+            state.logs[idx] = {
+              ...state.logs[idx],
+              jobId: state.selectedJobIdForForm,
+              hours,
+              memo
+            };
+          }
+          showToast('근무 기록을 수정했습니다.');
+        } else {
+          state.logs.push({
+            id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date: dateStr,
+            jobId: state.selectedJobIdForForm,
+            hours,
+            memo
+          });
+          showToast('근무 기록이 저장되었습니다.');
+        }
+
+        saveState();
+        resetShiftForm();
+        renderModalExistingLogs();
+        render();
+      });
+
+      document.getElementById('jobForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editingId = document.getElementById('editingJobId').value;
+        const name = document.getElementById('jobNameInput').value.trim();
+        const wage = parseInt(document.getElementById('jobWageInput').value, 10) || 0;
+
+        if (!name) return;
+
+        if (editingId) {
+          const idx = state.jobs.findIndex(j => j.id === editingId);
+          if (idx !== -1) {
+            state.jobs[idx] = {
+              ...state.jobs[idx],
+              name,
+              wage,
+              color: state.selectedColorForJobForm,
+              icon: state.selectedIconForJobForm
+            };
+          }
+          showToast('알바 항목을 수정했습니다.');
+        } else {
+          const newJob = {
+            id: 'job_' + Date.now(),
+            name,
+            wage,
+            color: state.selectedColorForJobForm,
+            icon: state.selectedIconForJobForm
+          };
+          state.jobs.push(newJob);
+          state.selectedJobIdForForm = newJob.id;
+          showToast('새 알바 항목을 추가했습니다.');
+        }
+
+        saveState();
+        resetJobForm();
+        renderJobsList();
+        render();
+      });
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
